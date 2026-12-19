@@ -61,6 +61,7 @@ vide checks GitHub for a newer version each time Claude Code starts (at most onc
 
 - `/vide:update` checks straight away and tells you the result.
 - `VIDE_NO_AUTO_UPDATE=1` in your environment turns the start-up check off.
+- Each check is recorded in `~/.claude/plugins/data/vide/update.log`.
 
 ## Rules it keeps
 
