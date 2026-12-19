@@ -1,0 +1,11 @@
+{
+  "fps": 30, "width": 1080, "height": 1920, "reelDuration": 30,
+  "beats": [0, 0.88, 1.76, 2.64, 3.52],
+  "instances": [
+    {"id": "title", "component": "TitleCard", "start": 0, "duration": 2, "props": {"text": "gokarna", "sub": "oct 2026", "entrance": "stamp"}},
+    {"id": "list", "component": "RunningList", "start": 3.8, "duration": 4, "props": {"header": "vlog", "items": ["beaches", "jungle", "sunsets", "nights"], "highlights": [{"index": 0, "at": 0.4}, {"index": 1, "at": 1.3}, {"index": 2, "at": 2.2}, {"index": 3, "at": 3.1}]}},
+    {"id": "label", "component": "Label", "start": 3.8, "duration": 2, "props": {"text": "gokarna", "icon": "star"}},
+    {"id": "kinetic", "component": "Kinetic", "start": 8, "duration": 2, "props": {"words": ["four", "days"], "hits": [0, 0.88]}},
+    {"id": "outro", "component": "Outro", "start": 26, "duration": 4, "props": {"lines": ["see you", "soon"], "accentLine": 1, "thanks": "thanks for watching"}}
+  ]
+}

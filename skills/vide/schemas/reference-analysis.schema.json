@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "reference reel analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source",
+    "audio",
+    "structure",
+    "pacing",
+    "shots",
+    "text",
+    "transitions",
+    "effects",
+    "signature",
+    "confidence"
+  ],
+  "properties": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "durationSeconds",
+        "width",
+        "height",
+        "fps"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "fps": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bpm",
+        "beatIntervalSeconds",
+        "energy",
+        "mood",
+        "song"
+      ],
+      "properties": {
+        "bpm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "beatIntervalSeconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "energy": {
+          "type": "string"
+        },
+        "mood": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "song": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "songClues": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "description": "Loudness sections from tools/energy.py.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end",
+              "level"
+            ],
+            "properties": {
+              "start": {
+                "type": "number"
+              },
+              "end": {
+                "type": "number"
+              },
+              "level": {
+                "enum": [
+                  "quiet",
+                  "medium",
+                  "loud"
+                ]
+              }
+            }
+          }
+        },
+        "drops": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Times where the loudness jumps and stays up."
+        }
+      }
+    },
+    "structure": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "start",
+          "end",
+          "purpose"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "hook",
+              "body",
+              "ending"
+            ]
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "purpose": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "pacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shotCount",
+        "medianShotSeconds",
+        "minShotSeconds",
+        "maxShotSeconds",
+        "cutsOnBeatShare",
+        "notes"
+      ],
+      "properties": {
+        "shotCount": {
+          "type": "integer"
+        },
+        "medianShotSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minShotSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxShotSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cutsOnBeatShare": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "start",
+          "end",
+          "duration",
+          "beats",
+          "shotType",
+          "movement",
+          "content",
+          "purpose"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0
+          },
+          "beats": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "shotType": {
+            "enum": [
+              "wide",
+              "close",
+              "detail",
+              "other"
+            ]
+          },
+          "movement": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "measuredMotion": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "strength"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "static",
+                  "pan-left",
+                  "pan-right",
+                  "tilt-up",
+                  "tilt-down",
+                  "push-in",
+                  "pull-out",
+                  "mixed"
+                ]
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "description": "From tools/motion.py. strength is frame widths per second for pans and tilts, scale change per second for push and pull."
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "text": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "content",
+          "start",
+          "end",
+          "position",
+          "size",
+          "style",
+          "animationIn",
+          "animationOut"
+        ],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "position": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "animationIn": {
+            "type": "string"
+          },
+          "animationOut": {
+            "type": "string"
+          },
+          "animationInSeconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "animationOutSeconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "time",
+          "kind",
+          "fromShot",
+          "toShot"
+        ],
+        "properties": {
+          "time": {
+            "type": "number",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string"
+          },
+          "fromShot": {
+            "type": "integer"
+          },
+          "toShot": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "time",
+          "kind",
+          "description"
+        ],
+        "properties": {
+          "time": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 3,
+      "maxItems": 5
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measured",
+        "judged"
+      ],
+      "properties": {
+        "measured": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "judged": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

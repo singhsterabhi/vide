@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "motion instances",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fps",
+    "width",
+    "height",
+    "reelDuration",
+    "beats",
+    "instances"
+  ],
+  "properties": {
+    "fps": {
+      "const": 30
+    },
+    "width": {
+      "enum": [
+        1080,
+        1920
+      ],
+      "description": "1080 for the usual upright reel; 1920 only when the user asked for landscape (then height is 1080)."
+    },
+    "height": {
+      "enum": [
+        1920,
+        1080
+      ]
+    },
+    "reelDuration": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "component",
+          "start",
+          "duration",
+          "props"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "component": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "description": "A catalogue component, or the name of a custom graphic in motion/src/custom/<Name>.tsx"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "props": {
+            "type": "object"
+          },
+          "stillAt": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fullFrame": {
+            "type": "boolean",
+            "description": "True for a transition that covers the frame on purpose; it is left out of the safe-zone check"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

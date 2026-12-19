@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "reel plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "approved",
+    "concept",
+    "targetSeconds",
+    "reelDuration",
+    "hook",
+    "music",
+    "shots",
+    "graphics",
+    "effects",
+    "ruleCheck",
+    "openQuestions"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "approved": {
+      "type": "boolean"
+    },
+    "concept": {
+      "type": "string"
+    },
+    "targetSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "reelDuration": {
+      "type": "number",
+      "minimum": 0
+    },
+    "hook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segmentId",
+        "rulesMet",
+        "openingText"
+      ],
+      "properties": {
+        "segmentId": {
+          "type": "string"
+        },
+        "rulesMet": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "openingText": {
+          "type": "string"
+        }
+      }
+    },
+    "music": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "audioAssetId",
+            "title",
+            "artist",
+            "bpm",
+            "startSeconds",
+            "fadeOutSeconds",
+            "beatsFile"
+          ],
+          "properties": {
+            "audioAssetId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "artist": {
+              "type": "string"
+            },
+            "bpm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "startSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "fadeOutSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "beatsFile": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "start",
+          "end",
+          "beats",
+          "file",
+          "segmentId",
+          "inPoint",
+          "shotType",
+          "content",
+          "purpose",
+          "transitionIn",
+          "kind"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "beats": {
+            "type": "number"
+          },
+          "file": {
+            "type": "string"
+          },
+          "segmentId": {
+            "type": "string"
+          },
+          "inPoint": {
+            "type": "number",
+            "minimum": 0
+          },
+          "shotType": {
+            "enum": [
+              "wide",
+              "close",
+              "detail",
+              "other"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "transitionIn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "photo"
+            ]
+          },
+          "transitionSeconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "graphics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "content",
+          "start",
+          "end",
+          "position",
+          "via",
+          "component",
+          "props",
+          "editsText"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "content": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "position": {
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "remotion",
+              "edits"
+            ]
+          },
+          "component": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "props": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "editsText": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "font",
+                  "animation",
+                  "color"
+                ],
+                "properties": {
+                  "font": {
+                    "type": "string"
+                  },
+                  "animation": {
+                    "type": "string"
+                  },
+                  "color": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "via": {
+                  "const": "remotion"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "component": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9]*$",
+                  "description": "A catalogue component, or the name of a custom graphic in motion/src/custom/<Name>.tsx"
+                },
+                "props": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "via": {
+                  "const": "edits"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "editsText": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cutouts",
+        "grade",
+        "photoMoves"
+      ],
+      "properties": {
+        "cutouts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "shot",
+              "style"
+            ],
+            "properties": {
+              "shot": {
+                "type": "integer"
+              },
+              "style": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "grade": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "photoMoves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "shot",
+              "move"
+            ],
+            "properties": {
+              "shot": {
+                "type": "integer"
+              },
+              "move": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ruleCheck": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "pass",
+          "reason"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clipAudio": {
+      "enum": [
+        "mute",
+        "keep"
+      ],
+      "description": "keep: the clips' own sound stays on. Absent means mute."
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intervalSeconds"
+      ],
+      "properties": {
+        "intervalSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "music": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "grid"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "runName": "11-sample",
+  "references": [{"path": "/Users/x/Movies/vide/11-sample/references/ref1.mp4", "slug": "ref1"}],
+  "footageDir": "/Users/x/Movies/vide/11-sample/footage",
+  "styleDescription": "fast vlog with a running list",
+  "targetSeconds": 30,
+  "title": "gokarna",
+  "text": "propose",
+  "music": {"mood": "warm, upbeat", "language": null, "song": null},
+  "feature": ["sunrise"],
+  "avoid": [],
+  "format": {"width": 1080, "height": 1920, "fps": 30}
+}

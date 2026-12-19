@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "asset library: one footage file",
+  "description": "Facts about one photo or video, stored once under its fingerprint (library/footage/<fingerprint>.json) and reused by every run that uses the file. Per-reel judgments live in the run's footage.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fingerprint",
+    "kind",
+    "width",
+    "height",
+    "durationSeconds",
+    "seenAs",
+    "analysedIn",
+    "sheet",
+    "segments"
+  ],
+  "properties": {
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "kind": {
+      "enum": [
+        "video",
+        "photo"
+      ]
+    },
+    "width": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "integer"
+    },
+    "durationSeconds": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "seenAs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "absolute paths this file has been found at"
+    },
+    "analysedIn": {
+      "type": "string",
+      "description": "run that wrote (or last replaced) the analysis"
+    },
+    "sheet": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "contact sheet in library/sheets/, relative to the library"
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "start",
+          "end",
+          "shotType",
+          "movement",
+          "content",
+          "quality",
+          "hookScore",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "shotType": {
+            "enum": [
+              "wide",
+              "close",
+              "detail",
+              "other"
+            ]
+          },
+          "movement": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "quality": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "hookScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "notes": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "description": "which way the subject or camera moves across the frame"
+          },
+          "faces": {
+            "type": "boolean",
+            "description": "a person's face is visible"
+          },
+          "textSpace": {
+            "type": "string",
+            "description": "where text can sit without covering the subject"
+          },
+          "colours": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "dominant colours, plain words"
+          },
+          "hookCriteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "which of the five hook criteria it meets"
+          },
+          "moments": {
+            "type": "string",
+            "description": "times of the best moments inside the segment"
+          },
+          "basis": {
+            "enum": [
+              "estimated",
+              "measured",
+              "confirmed"
+            ],
+            "description": "estimated: worked out (for example from the song's period), not measured; measured: from a tool (transcript, isolated vocals, frames) but not checked by the user; confirmed: the user watched or heard it, or corrected it"
+          },
+          "confirmedIn": {
+            "type": "string",
+            "description": "run and version where the user confirmed or corrected it"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note",
+          "run",
+          "date",
+          "open"
+        ],
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "run": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "number",
+            "description": "song seconds the flag is about"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "closedBy": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vide decisions (questions stage)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runName",
+    "complete",
+    "questions"
+  ],
+  "properties": {
+    "runName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "true once every question has an answer."
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic",
+          "question",
+          "basis",
+          "default",
+          "asked",
+          "answer",
+          "answeredBy"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "topic": {
+            "enum": [
+              "length",
+              "reference",
+              "structure",
+              "pacing",
+              "music",
+              "sound",
+              "hook",
+              "text",
+              "font",
+              "transitions",
+              "graphics",
+              "colour",
+              "ending",
+              "footage",
+              "other"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the default rests on: a measurement in a reference analysis, something in the footage, a brief rule, or 'no information'."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "detail"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "type": "string",
+            "description": "What the plan will do if the user does not say otherwise."
+          },
+          "asked": {
+            "type": "boolean",
+            "description": "true: put to the user. false: a default taken and listed for them to overrule."
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "answeredBy": {
+            "enum": [
+              "user",
+              "default",
+              null
+            ]
+          }
+        }
+      }
+    }
+  }
+}

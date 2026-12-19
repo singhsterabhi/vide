@@ -1,0 +1,13 @@
+{
+  "name": "vide",
+  "owner": {
+    "name": "singhsterabhi"
+  },
+  "plugins": [
+    {
+      "name": "vide",
+      "source": "./",
+      "description": "Build an Instagram reel rough cut from footage, a style description and optional reference reels."
+    }
+  ]
+}

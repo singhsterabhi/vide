@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vide brief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runName",
+    "references",
+    "footageDir",
+    "styleDescription",
+    "targetSeconds",
+    "title",
+    "text",
+    "music",
+    "feature",
+    "avoid",
+    "format"
+  ],
+  "properties": {
+    "runName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "references": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "slug"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "use": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "structure",
+                "pacing",
+                "text",
+                "transitions",
+                "effects",
+                "colour",
+                "music"
+              ]
+            },
+            "description": "What to take from this reference. Empty or absent: whatever the references have in common."
+          }
+        }
+      }
+    },
+    "footageDir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "styleDescription": {
+      "type": "string",
+      "minLength": 1
+    },
+    "targetSeconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 5,
+      "maximum": 90,
+      "description": "null until the questions stage settles it."
+    },
+    "title": {
+      "type": "string"
+    },
+    "text": {
+      "oneOf": [
+        {
+          "const": "propose"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "music": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mood",
+        "language",
+        "song"
+      ],
+      "properties": {
+        "mood": {
+          "type": "string"
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "song": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "enum": [
+            "library",
+            "original",
+            "none"
+          ],
+          "description": "library: a song from the Edits library. original: keep the clips' own sound. none: silent."
+        }
+      }
+    },
+    "feature": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "avoid": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "fps"
+      ],
+      "properties": {
+        "width": {
+          "enum": [
+            1080,
+            1920
+          ],
+          "description": "1080 for the usual upright reel; 1920 only when the user asked for landscape (then height is 1080)."
+        },
+        "height": {
+          "enum": [
+            1920,
+            1080
+          ]
+        },
+        "fps": {
+          "const": 30
+        }
+      }
+    },
+    "referenceMode": {
+      "enum": [
+        "close",
+        "loose",
+        "none"
+      ],
+      "description": "close: copy structure, pacing and text system. loose: take the feel only. none: no reference. Absent in runs made before the questions stage; treat as close."
+    }
+  }
+}

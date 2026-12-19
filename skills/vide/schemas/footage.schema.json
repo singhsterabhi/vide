@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "footage catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dir",
+    "items"
+  ],
+  "properties": {
+    "dir": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "kind",
+          "width",
+          "height",
+          "durationSeconds",
+          "segments"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "photo"
+            ]
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "durationSeconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "start",
+                "end",
+                "shotType",
+                "movement",
+                "content",
+                "quality",
+                "hookScore",
+                "notes"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "shotType": {
+                  "enum": [
+                    "wide",
+                    "close",
+                    "detail",
+                    "other"
+                  ]
+                },
+                "movement": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "quality": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "hookScore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string",
+                  "description": "which way the subject or camera moves across the frame"
+                },
+                "faces": {
+                  "type": "boolean",
+                  "description": "a person's face is visible"
+                },
+                "textSpace": {
+                  "type": "string",
+                  "description": "where text can sit without covering the subject"
+                },
+                "colours": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "dominant colours, plain words"
+                },
+                "hookCriteria": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "which of the five hook criteria it meets"
+                },
+                "moments": {
+                  "type": "string",
+                  "description": "times of the best moments inside the segment"
+                },
+                "basis": {
+                  "enum": [
+                    "estimated",
+                    "measured",
+                    "confirmed"
+                  ],
+                  "description": "estimated: worked out (for example from the song's period), not measured; measured: from a tool (transcript, isolated vocals, frames) but not checked by the user; confirmed: the user watched or heard it, or corrected it"
+                },
+                "confirmedIn": {
+                  "type": "string",
+                  "description": "run and version where the user confirmed or corrected it"
+                }
+              }
+            },
+            "minItems": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "photo"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "segments": {
+                  "maxItems": 1,
+                  "items": {
+                    "properties": {
+                      "start": {
+                        "const": 0
+                      },
+                      "end": {
+                        "const": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  }
+}

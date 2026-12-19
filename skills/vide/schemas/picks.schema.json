@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "user picks",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hook",
+    "song"
+  ],
+  "properties": {
+    "hook": {
+      "enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "song": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "audioAssetId",
+            "title",
+            "artist",
+            "startSeconds",
+            "bpm",
+            "beatsFile"
+          ],
+          "properties": {
+            "audioAssetId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "artist": {
+              "type": "string"
+            },
+            "startSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "bpm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "beatsFile": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intervalSeconds"
+      ],
+      "properties": {
+        "intervalSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "description": "Cut grid used when there is no song."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "song": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "grid"
+        ]
+      }
+    }
+  ]
+}

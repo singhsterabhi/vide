@@ -1,0 +1,231 @@
+{
+ "source": {
+  "file": "/Users/x/Movies/vide/references/ref1.mp4",
+  "duration": 16.623,
+  "width": 1080,
+  "height": 608,
+  "fps": 30,
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "note": "File is landscape. Unknown whether the original reel is landscape or the download changed it."
+ },
+ "method": {
+  "shots": "reelsort scenes --min-shot 0.2 (PySceneDetect AdaptiveDetector)",
+  "beats": "reelsort beats (librosa beat_track)",
+  "descriptions": "Written by Claude from two contact sheets (sheet1.jpg, sheet2.jpg), one frame per shot plus extra frames in the hook. Not every frame was viewed.",
+  "date": "2026-11-21"
+ },
+ "format": "day-in-my-life vlog; opens on the payoff (concert), runs the day in order, returns to the payoff",
+ "audio": {
+  "tempo_bpm": 152.0,
+  "beat_interval_s": 0.395,
+  "beat_count": 36,
+  "song": "not identified",
+  "song_clues": "Caption says 'the remix is TOO GOOD'. Playlist visible at 3.6 s lists Truth or Dare (Tyla), How Much Is Weed? (Dominic Fike), FHKD (HONNE feat. Kill J), Nicole Kidman and KGB (ADELA)."
+ },
+ "pacing": {
+  "shot_count": 15,
+  "hook_s": 2.367,
+  "ending_s": 2.267,
+  "middle_shot_min_s": 0.6,
+  "middle_shot_max_s": 1.7,
+  "cuts": 14,
+  "cuts_within_0.06s_of_a_beat": 10,
+  "note": "Shot 8 is two shots joined by a cut-out transition that the detector did not split, so the true shot count is 16 and the longest middle shot is about 1.2 s, not 1.7 s.",
+  "true_shot_count_estimate": 16
+ },
+ "text_system": {
+  "hook_title": "large, centred, white, heavy rounded sans, typewriter animation",
+  "persistent_label": "small 'vlog' wordmark with 'day in my life' under it, left of centre, vertically centred",
+  "running_list": "small right-aligned list of the day's events; the current event is highlighted in colour",
+  "ending": "'good' and 'night' replace the label and list; small thank-you line in the centre"
+ },
+ "signature_effects": [
+  "subject cut-out silhouette as a pre-cut transition (2 times)",
+  "text behind subject (1 time)",
+  "hand-drawn outline around subject (1 time)",
+  "graphic overlay of a playlist (1 time)"
+ ],
+ "shots": [
+  {
+   "index": 0,
+   "start": 0.0,
+   "end": 2.367,
+   "duration": 2.367,
+   "beats_long": 6.0,
+   "role": "hook",
+   "description": "Concert stage and fireworks seen through train-door windows; camera pushes through to the stage",
+   "on_screen_text": "'day in my life' large, centred, white, types on",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": null
+  },
+  {
+   "index": 1,
+   "start": 2.367,
+   "end": 3.1,
+   "duration": 0.733,
+   "beats_long": 1.9,
+   "role": "transition",
+   "description": "Station platform, train passing, woman seen from behind adjusting hair",
+   "on_screen_text": "hook title still on screen, hidden behind her",
+   "effect": "subject cut-out: her white silhouette appears over the previous shot ~0.6 s before this cut",
+   "cut_in_offset_from_nearest_beat": 0.09
+  },
+  {
+   "index": 2,
+   "start": 3.1,
+   "end": 4.1,
+   "duration": 1.0,
+   "beats_long": 2.5,
+   "role": "talking",
+   "description": "Woman to camera pointing up at a playlist overlay (Tyla, Dominic Fike, HONNE, ADELA tracks)",
+   "on_screen_text": "hand-lettered 'UH HUH HONEY' arc",
+   "effect": "playlist graphic overlay",
+   "cut_in_offset_from_nearest_beat": -0.01
+  },
+  {
+   "index": 3,
+   "start": 4.1,
+   "end": 4.733,
+   "duration": 0.633,
+   "beats_long": 1.6,
+   "role": "talking",
+   "description": "Same setup, pointing at camera",
+   "on_screen_text": "same arc text",
+   "effect": "hand-drawn orange/yellow outline around the subject",
+   "cut_in_offset_from_nearest_beat": 0.15
+  },
+  {
+   "index": 4,
+   "start": 4.733,
+   "end": 5.5,
+   "duration": 0.767,
+   "beats_long": 1.9,
+   "role": "detail",
+   "description": "Close-up: whisking matcha in a bowl",
+   "on_screen_text": "small 'vlog / day in my life' label left; list 'matcha, brunch date, dinner, BIGBANG concert' right, 'matcha' highlighted",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": -0.03
+  },
+  {
+   "index": 5,
+   "start": 5.5,
+   "end": 6.333,
+   "duration": 0.833,
+   "beats_long": 2.1,
+   "role": "detail",
+   "description": "Matcha poured into iced milk on a table",
+   "on_screen_text": "same label and list",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": -0.05
+  },
+  {
+   "index": 6,
+   "start": 6.333,
+   "end": 7.533,
+   "duration": 1.2,
+   "beats_long": 3.0,
+   "role": "pov",
+   "description": "POV looking down at feet walking on a pavement",
+   "on_screen_text": "same label and list",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": -0.01
+  },
+  {
+   "index": 7,
+   "start": 7.533,
+   "end": 8.633,
+   "duration": 1.1,
+   "beats_long": 2.8,
+   "role": "medium",
+   "description": "Woman smiling, holding a halved burrito to camera",
+   "on_screen_text": "same label and list",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": -0.01
+  },
+  {
+   "index": 8,
+   "start": 8.633,
+   "end": 10.333,
+   "duration": 1.7,
+   "beats_long": 4.3,
+   "role": "detail + medium",
+   "description": "Two shots the detector merged: a hand holding two layered drinks in a cafe (to ~9.5 s), then an outfit shot at a street crossing with her arm toward camera",
+   "on_screen_text": "small 'vlog / day in my life' label left; running list right; 'CHINATOWN' appears behind her in the second half",
+   "effect": "subject cut-out silhouette of her outfit appears over the drinks before the cut; text behind subject",
+   "cut_in_offset_from_nearest_beat": -0.1
+  },
+  {
+   "index": 9,
+   "start": 10.333,
+   "end": 10.933,
+   "duration": 0.6,
+   "beats_long": 1.5,
+   "role": "wide",
+   "description": "Red CHINATOWN mural wall",
+   "on_screen_text": "small 'vlog / day in my life' label left; running list right",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": 0.0
+  },
+  {
+   "index": 10,
+   "start": 10.933,
+   "end": 11.533,
+   "duration": 0.6,
+   "beats_long": 1.5,
+   "role": "detail",
+   "description": "Soup dumplings in a steamer, top-down",
+   "on_screen_text": "small 'vlog / day in my life' label left; running list right; highlight moves to 'dinner'",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": 0.18
+  },
+  {
+   "index": 11,
+   "start": 11.533,
+   "end": 12.267,
+   "duration": 0.733,
+   "beats_long": 1.9,
+   "role": "detail",
+   "description": "Same table, a hand reaching in",
+   "on_screen_text": "small 'vlog / day in my life' label left; running list right",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": 0.02
+  },
+  {
+   "index": 12,
+   "start": 12.267,
+   "end": 13.1,
+   "duration": 0.833,
+   "beats_long": 2.1,
+   "role": "wide",
+   "description": "Train on a bridge against a pink sunset sky",
+   "on_screen_text": "small 'vlog / day in my life' label left; running list right",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": -0.06
+  },
+  {
+   "index": 13,
+   "start": 13.1,
+   "end": 14.267,
+   "duration": 1.167,
+   "beats_long": 3.0,
+   "role": "wide",
+   "description": "Concert: red stage screens and lasers over the crowd",
+   "on_screen_text": "small 'vlog / day in my life' label left; running list right; highlight moves to 'BIGBANG concert'",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": -0.04
+  },
+  {
+   "index": 14,
+   "start": 14.267,
+   "end": 16.533,
+   "duration": 2.267,
+   "beats_long": 5.7,
+   "role": "ending",
+   "description": "Wide of fireworks over the concert stage, held",
+   "on_screen_text": "'good' left, 'night' right, 'thank you for watching <3' types on in the centre",
+   "effect": "none",
+   "cut_in_offset_from_nearest_beat": 0.03
+  }
+ ]
+}

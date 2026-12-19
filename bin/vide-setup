@@ -1,0 +1,79 @@
+#!/bin/bash
+# Set up or refresh a vide workspace in the current folder.
+#   vide-setup           set up this folder (must be empty, or already a vide workspace)
+#   vide-setup --here    set up this folder even though it holds other files
+#   vide-setup --check   say whether this folder is ready; change nothing
+#   vide-setup --install-missing   first install missing programs (uv, node, ffmpeg) with Homebrew, then set up
+set -euo pipefail
+
+PLUGIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+WS="$(pwd -P)"
+MARK="$WS/.vide.json"
+# A fingerprint of the files setup copies, so any change to them marks the workspace out of date.
+VERSION="$(cd "$PLUGIN" && find payload skills/vide/schemas -type f ! -name .DS_Store ! -path '*/__pycache__/*' ! -name subject_mask -print0 | sort -z | xargs -0 shasum | shasum | cut -c1-12)"
+MODE="${1:-}"
+
+installed() { [ -f "$MARK" ] && sed -n 's/.*"version"[^"]*"\([^"]*\)".*/\1/p' "$MARK" | head -1; }
+
+[ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] || { echo "vide-setup: vide runs on Apple Silicon Macs only for now"; exit 2; }
+
+# Homebrew formula for each program vide needs.
+formula() { case "$1" in npm) echo node;; ffprobe) echo ffmpeg;; *) echo "$1";; esac; }
+find_missing() {
+  missing=()
+  for tool in uv node npm ffmpeg ffprobe rsync; do command -v "$tool" >/dev/null || missing+=("$tool"); done
+}
+find_missing
+if [ ${#missing[@]} -gt 0 ] && [ "$MODE" = --install-missing ]; then
+  command -v brew >/dev/null || { echo "vide-setup: Homebrew is not installed. Install it from https://brew.sh, then run this again."; exit 2; }
+  formulas="$(for t in "${missing[@]}"; do formula "$t"; done | sort -u | tr '\n' ' ')"
+  echo "vide-setup: installing with Homebrew: $formulas"
+  # shellcheck disable=SC2086
+  brew install $formulas
+  hash -r; find_missing
+fi
+if [ ${#missing[@]} -gt 0 ]; then
+  echo "MISSING PROGRAMS: ${missing[*]}"
+  echo "  To install them with Homebrew, run: vide-setup --install-missing"
+  exit 2
+fi
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo "MISSING: the Xcode command line tools. Run this in Terminal and accept the dialog: xcode-select --install"
+  exit 2
+fi
+[ "$MODE" = --install-missing ] && MODE=""
+
+if [ "$MODE" = --check ]; then
+  have="$(installed || true)"
+  if [ -z "$have" ]; then echo "NOT SET UP: $WS is not a vide workspace. Run: vide-setup"; exit 1; fi
+  if [ "$have" != "$VERSION" ]; then echo "OUT OF DATE: the plugin has newer tools than this workspace. Run: vide-setup"; exit 1; fi
+  [ -d "$WS/.venv" ] && [ -d "$WS/motion/node_modules" ] || { echo "INCOMPLETE: packages are not installed. Run: vide-setup"; exit 1; }
+  echo OK; exit 0
+fi
+
+if [ ! -f "$MARK" ] && [ "$MODE" != --here ] && [ -n "$(ls -A "$WS" | grep -v '^\.DS_Store$' || true)" ]; then
+  echo "vide-setup: $WS is not empty and is not a vide workspace."
+  echo "  Start in an empty folder (mkdir ~/vide && cd ~/vide), or run: vide-setup --here"
+  exit 1
+fi
+
+echo "vide-setup: copying tools into $WS"
+# Code is replaced from the plugin. Your own files (runs/, library/, TRACKER.md, custom graphics) are never deleted.
+rsync -a --delete --exclude __pycache__ "$PLUGIN/payload/tools/" "$WS/tools/"
+rsync -a --delete --exclude __pycache__ "$PLUGIN/payload/reelsort/" "$WS/reelsort/"
+rsync -a --delete --exclude __pycache__ "$PLUGIN/payload/tests/" "$WS/tests/"
+rsync -a --delete "$PLUGIN/skills/vide/schemas/" "$WS/schemas/"
+rsync -a --exclude node_modules "$PLUGIN/payload/motion/" "$WS/motion/"
+cp "$PLUGIN/payload/pyproject.toml" "$WS/pyproject.toml"
+mkdir -p "$WS/runs" "$WS/library"
+[ -f "$WS/library/README.md" ] || cp "$PLUGIN/payload/library/README.md" "$WS/library/README.md"
+[ -f "$WS/TRACKER.md" ] || cp "$PLUGIN/payload/templates/TRACKER.md" "$WS/TRACKER.md"
+[ -f "$WS/.gitignore" ] || printf '.venv/\n__pycache__/\nnode_modules/\n.pytest_cache/\n.remotion/\n.env\n' > "$WS/.gitignore"
+
+echo "vide-setup: installing Python packages (large the first time)"
+(cd "$WS" && uv sync --quiet)
+echo "vide-setup: installing Node packages"
+(cd "$WS/motion" && npm install --no-audit --no-fund --loglevel=error)
+
+printf '{"version": "%s"}\n' "$VERSION" > "$MARK"
+echo "OK: vide is ready in $WS"

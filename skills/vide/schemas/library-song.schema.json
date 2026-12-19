@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "asset library: one song",
+  "description": "What is known about a library song, in song seconds (seconds from the start of the track, not reel time). library/songs/<audioAssetId>.json. Reel time = song time - startSeconds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "audioAssetId",
+    "title",
+    "artist",
+    "bpm"
+  ],
+  "properties": {
+    "audioAssetId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "artist": {
+      "type": "string"
+    },
+    "bpm": {
+      "type": "number"
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "downbeat"
+        ],
+        "properties": {
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "downbeat": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "beatsCover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "number",
+          "minimum": 0
+        },
+        "to": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "description": "song range the beat grid was read for"
+    },
+    "measured": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "run",
+          "method",
+          "heard"
+        ],
+        "properties": {
+          "from": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0
+          },
+          "run": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "heard": {
+            "type": "boolean"
+          }
+        }
+      },
+      "description": "song ranges whose sections, lines and words were measured, and how"
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "kind"
+        ],
+        "properties": {
+          "from": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0
+          },
+          "kind": {
+            "enum": [
+              "sung",
+              "instrumental",
+              "spoken"
+            ]
+          },
+          "loud": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "when the singing of this line stops; null if not measured"
+          },
+          "basis": {
+            "enum": [
+              "estimated",
+              "measured",
+              "confirmed"
+            ],
+            "description": "estimated: worked out (for example from the song's period), not measured; measured: from a tool (transcript, isolated vocals, frames) but not checked by the user; confirmed: the user watched or heard it, or corrected it"
+          },
+          "confirmedIn": {
+            "type": "string",
+            "description": "run and version where the user confirmed or corrected it"
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "at"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "basis": {
+            "enum": [
+              "estimated",
+              "measured",
+              "confirmed"
+            ],
+            "description": "estimated: worked out (for example from the song's period), not measured; measured: from a tool (transcript, isolated vocals, frames) but not checked by the user; confirmed: the user watched or heard it, or corrected it"
+          },
+          "confirmedIn": {
+            "type": "string",
+            "description": "run and version where the user confirmed or corrected it"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note",
+          "run",
+          "date",
+          "open"
+        ],
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "run": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "number",
+            "description": "song seconds the flag is about"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "closedBy": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run",
+          "date",
+          "kind",
+          "matched",
+          "total"
+        ],
+        "properties": {
+          "run": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "mismatches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

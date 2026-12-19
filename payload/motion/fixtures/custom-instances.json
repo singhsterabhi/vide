@@ -1,0 +1,5 @@
+{"fps": 30, "width": 1080, "height": 1920, "reelDuration": 30, "beats": [],
+ "instances": [
+  {"id": "route", "component": "RouteDraw", "start": 0, "duration": 3, "stillAt": 2.4, "props": {"points": [{"x": 0.18, "y": 0.62}, {"x": 0.42, "y": 0.3}, {"x": 0.74, "y": 0.44}], "from": "bengaluru", "to": "gokarna"}},
+  {"id": "plane", "component": "PaperPlane3D", "start": 3, "duration": 1.6, "stillAt": 0.75, "props": {}}
+ ]}

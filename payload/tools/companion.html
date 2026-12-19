@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel run</title>
+<style>
+  :root {
+    --paper: #E8EDEE; --panel: #F8FAFA; --ink: #14242C; --muted: #51646C; --rule: #C3CFD2;
+    --board: #E3B23C; --board-ink: #1A1A1A; --board-wash: #FBF1D3;
+    --go: #2A6B54; --stop: #A63F2E;
+    --sign: "Avenir Next Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
+    --text: "Avenir Next", Avenir, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1B2A30; --panel: #23353C; --ink: #E7EDED; --muted: #9FB2B7; --rule: #3A4F57;
+      --board-wash: #453C1F; --go: #7CC9A8; --stop: #F0937F;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--text); }
+  body { margin: 0; padding: 0 20px 140px; }
+  main, header, .line-wrap, nav { max-width: 1080px; margin: 0 auto; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--board); outline-offset: 2px; }
+  img { max-width: 100%; }
+
+  /* The run's name on a station board: the one loud thing on the page. */
+  header { padding: 28px 0 14px; display: flex; align-items: flex-end; gap: 14px 22px; flex-wrap: wrap; }
+  .board {
+    background: var(--board); color: var(--board-ink); font: 700 2.1rem/1 var(--sign); letter-spacing: 0.04em;
+    text-transform: uppercase; padding: 14px 26px 12px; border: 3px solid var(--board-ink); border-radius: 6px;
+    box-shadow: inset 0 0 0 3px var(--board), inset 0 0 0 5px var(--board-ink);
+  }
+  header .now { margin: 0 0 6px; max-width: 52ch; }
+  header .now b { display: block; font: 700 1.3rem/1.2 var(--sign); letter-spacing: 0.02em; }
+  header .now span { color: var(--muted); }
+
+  /* The run as a train line: one stop per stage. */
+  .line-wrap { overflow-x: auto; padding: 6px 0 4px; }
+  .line { display: grid; grid-template-columns: repeat(8, minmax(88px, 1fr)); margin: 0; padding: 0; list-style: none; min-width: 700px; }
+  .stop { position: relative; text-align: center; }
+  .stop::before { content: ""; position: absolute; top: 15px; left: -50%; right: 50%; height: 4px; background: var(--rule); }
+  .stop:first-child::before { display: none; }
+  .stop.done::before, .stop.current::before { background: var(--ink); }
+  .stop button {
+    position: relative; z-index: 1; background: none; border: 0; padding: 0 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%;
+  }
+  .stop button:disabled { cursor: default; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--rule); background: var(--paper); display: grid; place-items: center; font: 700 0.85rem/1 var(--text); }
+  .stop.done .dot { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .stop.current .dot { border-color: var(--board-ink); background: var(--board); color: var(--board-ink); }
+  .stop .name { font: 600 1rem/1.1 var(--sign); letter-spacing: 0.02em; color: var(--muted); }
+  .stop.done .name, .stop.current .name { color: var(--ink); }
+  .stop.viewing .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .stop.current .dot { animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--board) 35%, transparent); } }
+  }
+  body.finished .stop .dot { animation: none; }
+
+  nav { display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding: 8px 0 10px; border-bottom: 2px solid var(--ink); min-height: 50px; }
+  nav button { cursor: pointer; padding: 7px 12px; border-radius: 4px; font-weight: 600; background: none; border: 1px solid var(--ink); }
+  nav button:hover { background: var(--ink); color: var(--paper); }
+  nav button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  nav h2 { margin: 0 auto 0 0; font: 700 1.5rem/1.1 var(--sign); letter-spacing: 0.02em; }
+
+  section[hidden] { display: none; }
+  .lead { color: var(--muted); max-width: 64ch; margin: 22px 0 8px; }
+  .empty { color: var(--muted); max-width: 56ch; padding: 30px 0; }
+  .empty code, .md code { background: var(--panel); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  h3.part { font: 700 1.3rem/1.1 var(--sign); letter-spacing: 0.02em; margin: 40px 0 6px; }
+
+  /* Brief */
+  .brief { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px 40px; margin-top: 24px; }
+  .brief blockquote { margin: 0; padding: 4px 0 4px 18px; border-left: 6px solid var(--board); font-size: 1.1rem; max-width: 60ch; }
+  .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-content: start; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; overflow-wrap: anywhere; }
+
+  /* Footage */
+  .assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 30px 20px; padding: 0; margin: 18px 0 0; list-style: none; }
+  .asset { display: flex; flex-direction: column; }
+  .frame {
+    position: relative; aspect-ratio: 9 / 16; background: var(--ink); border-radius: 10px; overflow: hidden; cursor: zoom-in; border: 0; padding: 0;
+  }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame .len { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 0.8rem; font-weight: 600; padding: 2px 7px; border-radius: 3px; }
+  .frame .kind { position: absolute; left: 8px; top: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 0.75rem; font-weight: 600; padding: 2px 7px; border-radius: 3px; }
+  .asset.left-out .frame img { filter: grayscale(1) opacity(0.6); }
+  .asset .file { font-size: 0.78rem; color: var(--muted); margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .seg { border-top: 1px solid var(--rule); padding: 8px 0 4px; font-size: 0.92rem; }
+  .seg p { margin: 0 0 4px; }
+  .seg .what { font-weight: 600; }
+  .seg .meta { color: var(--muted); font-size: 0.85rem; }
+  .meter { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 4px; }
+  .meter i { width: 9px; height: 9px; border-radius: 2px; background: var(--rule); }
+  .meter i.on { background: var(--board); outline: 1px solid var(--board-ink); }
+  .seg .note { color: var(--muted); font-size: 0.85rem; }
+  .pending { color: var(--muted); font-size: 0.88rem; font-style: italic; margin: 4px 0; }
+  .sheet-link { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font-size: 0.85rem; color: var(--ink); margin-top: 4px; align-self: flex-start; }
+
+  /* Long text from the run (style, shortlist, plan) */
+  .md { max-width: 76ch; }
+  .md h1 { font: 700 1.6rem/1.15 var(--sign); letter-spacing: 0.02em; margin: 28px 0 8px; }
+  .md h2 { font: 700 1.3rem/1.2 var(--sign); letter-spacing: 0.02em; margin: 26px 0 6px; }
+  .md h3 { font: 600 1.05rem/1.3 var(--text); margin: 20px 0 4px; }
+  .md p, .md li { max-width: 72ch; }
+  .md ul, .md ol { padding-left: 1.3em; }
+  .md li { margin: 3px 0; }
+  .md table { border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; display: block; overflow-x: auto; max-width: 100%; }
+  .md th, .md td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--rule); }
+  .md th { font-weight: 600; border-bottom: 2px solid var(--ink); }
+  .callout { background: var(--board-wash); border-left: 6px solid var(--board); padding: 12px 16px; margin: 22px 0 6px; max-width: 76ch; border-radius: 0 4px 4px 0; }
+
+  /* Build and checks */
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 22px 0; max-width: 900px; }
+  .gauge b { font: 700 2rem/1 var(--sign); }
+  .gauge span { color: var(--muted); }
+  .bar { height: 10px; background: var(--rule); border-radius: 5px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--ink); }
+  .checks { list-style: none; padding: 0; margin: 16px 0; max-width: 820px; }
+  .checks li { display: grid; grid-template-columns: 70px 1fr; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .checks .verdict { font-weight: 700; }
+  .checks .pass { color: var(--go); }
+  .checks .fail { color: var(--stop); }
+  .checks .name { font-weight: 600; }
+  .checks .detail { grid-column: 2; color: var(--muted); font-size: 0.93rem; }
+  ul.plain-list { max-width: 76ch; }
+
+  /* Finished */
+  .finale { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px 48px; align-items: start; margin-top: 28px; }
+  .finale video { width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 14px; display: block; }
+  .finale h2 { font: 700 3rem/1 var(--sign); letter-spacing: 0.02em; margin: 0 0 12px; }
+  .finale p { max-width: 54ch; }
+  .finale .path { font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
+  .finale .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+  .finale .actions button, .finale .actions a {
+    cursor: pointer; padding: 11px 18px; border-radius: 4px; font-weight: 600; text-decoration: none; border: 1px solid var(--board-ink); background: var(--board); color: var(--board-ink);
+  }
+  .finale .actions .quiet { background: none; border-color: var(--ink); color: var(--ink); }
+  .finale .closed { color: var(--muted); font-size: 0.9rem; }
+  .finale pre { background: var(--panel); padding: 10px 12px; border-radius: 4px; white-space: pre-wrap; font-size: 0.88rem; }
+
+  /* Questions */
+  .question { max-width: 720px; padding: 26px 0 28px; border-bottom: 1px solid var(--rule); }
+  .question h2 { font: 600 1.3rem/1.3 var(--text); margin: 0 0 6px; max-width: 34em; }
+  .state { font-size: 0.85rem; font-weight: 600; margin: 0 0 8px; }
+  .state.open { color: var(--stop); }
+  .state.done { color: var(--go); }
+  .why { color: var(--muted); margin: 0 0 16px; max-width: 64ch; }
+  .options { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .option {
+    display: block; width: 100%; text-align: left; cursor: pointer; padding: 11px 14px 11px 16px;
+    background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--rule); border-radius: 4px;
+  }
+  .option:hover { border-color: var(--ink); }
+  .option[aria-checked="true"] { background: var(--board-wash); border-color: var(--board); }
+  .option b { font-weight: 600; }
+  .option .tag { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-left: 10px; }
+  .option span.detail { display: block; color: var(--muted); font-size: 0.93rem; }
+  .own { display: flex; gap: 8px; align-items: flex-start; }
+  .own input, .own textarea, .note textarea {
+    flex: 1; min-width: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px;
+  }
+  .own textarea, .note textarea { min-height: 76px; resize: vertical; }
+  .plain {
+    cursor: pointer; padding: 10px 16px; background: none; border: 1px solid var(--ink); border-radius: 4px; font-weight: 600; white-space: nowrap;
+  }
+  .plain:hover { background: var(--ink); color: var(--paper); }
+  .suggestion { margin: 10px 0 0; color: var(--muted); font-size: 0.93rem; }
+  .suggestion button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--ink); }
+  .defaults { max-width: 720px; margin-top: 44px; }
+  .defaults h2 { font: 700 1.5rem/1.1 var(--sign); letter-spacing: 0.02em; margin: 0 0 4px; }
+  .defaults > p { color: var(--muted); margin: 0 0 10px; max-width: 62ch; }
+  details { border-top: 1px solid var(--rule); padding: 12px 0; }
+  summary { cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .q { font-weight: 600; }
+  summary .a { grid-column: 1; color: var(--muted); font-size: 0.93rem; }
+  summary .change { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-decoration: underline; font-size: 0.93rem; }
+  details[open] summary .change { visibility: hidden; }
+  details .question { border: 0; padding: 14px 0 6px; }
+  details .question h2, details .question .state { display: none; }
+  .sent-q .question button, .sent-q .question input, .sent-q .question textarea { pointer-events: none; opacity: 0.6; }
+
+  /* Gallery */
+  .note { max-width: 720px; margin: 18px 0 26px; }
+  .note label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .note textarea { width: 100%; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 26px 20px; padding: 0; margin: 0; list-style: none; }
+  .tile { display: flex; flex-direction: column; }
+  .screen {
+    position: relative; aspect-ratio: 9 / 16; background: #000; border-radius: 10px; overflow: hidden; cursor: zoom-in;
+    border: 0; padding: 0; outline-offset: 3px;
+  }
+  .screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile.picked .screen { box-shadow: 0 0 0 4px var(--board); }
+  .tile h3 { font: 700 1.25rem/1.1 var(--sign); letter-spacing: 0.02em; margin: 12px 0 2px; }
+  .tile .kind { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .tile p.use { font-size: 0.9rem; color: var(--muted); margin: 0 0 12px; flex: 1; }
+  .pick { cursor: pointer; padding: 8px 12px; border-radius: 4px; font-weight: 600; background: none; border: 1px solid var(--ink); }
+  .pick[aria-pressed="true"] { background: var(--board); border-color: var(--board-ink); color: var(--board-ink); }
+  .sent-q .pick, .sent-q .note textarea { pointer-events: none; opacity: 0.6; }
+
+  dialog { border: 0; padding: 0; background: #000; border-radius: 14px; max-height: 92vh; max-width: 94vw; }
+  dialog::backdrop { background: rgba(10, 18, 22, 0.8); }
+  dialog video, dialog img.tall { display: block; height: min(86vh, 960px); max-width: 94vw; object-fit: contain; }
+  dialog img.wide { display: block; max-height: 88vh; max-width: 94vw; }
+  .viewer-note { color: #fff; background: #000; margin: 0; padding: 14px 56px 16px 16px; max-width: 520px; font-size: 0.92rem; }
+  .viewer-note code { overflow-wrap: anywhere; }
+  dialog form { position: absolute; top: 10px; right: 10px; }
+  dialog form button { cursor: pointer; border: 0; border-radius: 50%; width: 36px; height: 36px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 1.1rem; }
+
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--paper); padding: 14px 20px;
+    display: flex; gap: 12px 18px; align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  footer p { margin: 0; margin-right: auto; max-width: 52ch; }
+  footer button { cursor: pointer; padding: 11px 18px; border-radius: 4px; font-weight: 600; }
+  footer .rest { background: none; border: 1px solid var(--paper); color: var(--paper); }
+  footer .send { background: var(--board); border: 1px solid var(--board); color: var(--board-ink); }
+  footer .send:disabled { opacity: 0.45; cursor: not-allowed; }
+  footer[hidden], [hidden] { display: none !important; }
+  #problem { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--stop); color: #fff; padding: 10px 16px; border-radius: 4px; max-width: 90vw; z-index: 5; }
+  #problem:empty { display: none; }
+
+  @media (max-width: 720px) {
+    body { padding: 0 16px 140px; }
+    .board { font-size: 1.6rem; padding: 10px 18px 8px; }
+    .brief, .finale { grid-template-columns: 1fr; }
+    .assets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="problem" role="alert"></div>
+<header>
+  <div class="board" id="run">Reel</div>
+  <p class="now" id="now" aria-live="polite"></p>
+</header>
+<div class="line-wrap" id="line-wrap"><ol class="line" id="line" aria-label="Stages of this reel"></ol></div>
+<nav aria-label="View">
+  <h2 id="view-title"></h2>
+  <button id="live" hidden>Back to live</button>
+  <button id="gallery-toggle" aria-pressed="false">Graphics gallery</button>
+</nav>
+<main>
+  <section id="view-brief" hidden></section>
+  <section id="view-footage" hidden></section>
+  <section id="view-questions" hidden></section>
+  <section id="view-shortlist" hidden></section>
+  <section id="view-plan" hidden></section>
+  <section id="view-build" hidden></section>
+  <section id="view-checks" hidden></section>
+  <section id="view-done" hidden></section>
+  <section id="view-gallery" hidden></section>
+</main>
+<footer id="footer" hidden></footer>
+<dialog id="viewer" aria-label="Preview"><div id="viewer-body"></div><form method="dialog"><button aria-label="Close preview">✕</button></form></dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'class') node.className = value;
+    else if (key === 'html') node.innerHTML = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (value === true) node.setAttribute(key, '');
+    else if (value !== false && value != null) node.setAttribute(key, value);
+  }
+  node.append(...children.flat().filter((c) => c != null && c !== false));
+  return node;
+};
+const fileUrl = (p) => `/file?p=${encodeURIComponent(p)}`;
+const thumbUrl = (p) => `/thumb?p=${encodeURIComponent(p)}`;
+const stillMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let state = null;
+let view = null;          // the stop being shown; null means follow the live stage
+let showGallery = false;
+const openDefaults = new Set();
+const drawn = {};         // per view: the data it was last drawn from, so polling never disturbs a view that did not change
+
+const problem = (text) => {
+  $('problem').textContent = text;
+  clearTimeout(problem.timer);
+  problem.timer = setTimeout(() => { $('problem').textContent = ''; }, 6000);
+};
+
+// ---- plain-language status for each stage -----------------------------------------------------
+const NOW = {
+  intake: ['Setting up', 'Reading what you asked for and copying the footage.'],
+  analyze: ['Looking through your footage', 'Each clip and photo appears below as it is described.'],
+  questions: ['Your turn: questions', 'Answer below, then send them to Claude Code.'],
+  shortlist: ['Finding hooks and songs', 'A shortlist of opening shots and songs is on its way.'],
+  pick: ['Your turn: hook and song', 'Pick one hook and one song in Claude Code.'],
+  plan: ['Writing the plan', 'Every shot, graphic and cut, timed to the song.'],
+  review: ['Your turn: the plan', 'Read it below, then approve it or ask for changes in Claude Code.'],
+  build: ['Building the reel', 'Placing shots, graphics and transitions in Edits.'],
+  verify: ['Checking the export', 'Format, shots, graphics, cuts and safe areas.'],
+  done: ['Finished', 'Your reel is exported.'],
+};
+
+// ---- a small Markdown reader for the run's own files ------------------------------------------
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s) => esc(s)
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+function markdown(src) {
+  const lines = src.replace(/\r/g, '').split('\n');
+  let out = '', i = 0;
+  const listAt = (line) => line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+  function list(indent) {
+    const ordered = /\d/.test(listAt(lines[i])[2]);
+    let html = ordered ? '<ol>' : '<ul>';
+    while (i < lines.length) {
+      const m = listAt(lines[i]);
+      if (!m || m[1].length < indent) break;
+      if (m[1].length > indent) { html = html.replace(/<\/li>$/, '') + list(m[1].length) + '</li>'; continue; }
+      let text = m[3]; i++;
+      while (i < lines.length && lines[i].trim() && !listAt(lines[i]) && /^\s+/.test(lines[i])) text += ' ' + lines[i++].trim();
+      html += `<li>${inline(text)}</li>`;
+    }
+    return html + (ordered ? '</ol>' : '</ul>');
+  }
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { out += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; i++; continue; }
+    if (/^```/.test(line)) { let code = ''; i++; while (i < lines.length && !/^```/.test(lines[i])) code += lines[i++] + '\n'; i++; out += `<pre><code>${esc(code)}</code></pre>`; continue; }
+    if (/^\|/.test(line)) {
+      const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const body = rows.filter((r) => !/^\|[\s:|-]+\|$/.test(r));
+      out += '<table><thead><tr>' + cells(body[0]).map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>'
+        + body.slice(1).map((r) => '<tr>' + cells(r).map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+      continue;
+    }
+    if (listAt(line)) { out += list(listAt(line)[1].length); continue; }
+    let para = line.trim(); i++;
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\||```)/.test(lines[i]) && !listAt(lines[i])) para += ' ' + lines[i++].trim();
+    out += `<p>${inline(para)}</p>`;
+  }
+  return out;
+}
+const md = (text) => el('div', {class: 'md', html: markdown(text)});
+
+// ---- viewer -------------------------------------------------------------------------------------
+// After the run is finished the server stops: full files can no longer load. Fall back to the
+// preview the browser already holds, and say where the file is.
+function closedFallback(node, thumb, path) {
+  const fallback = () => {
+    const note = el('p', {class: 'viewer-note'}, 'This page has closed, so only the small preview is left. The file is at ', el('code', {}, path));
+    $('viewer-body').replaceChildren(...[thumb ? el('img', {src: thumb, class: 'tall', alt: ''}) : null, note].filter(Boolean));
+  };
+  node.addEventListener('error', fallback);
+  if (finale?.closed) fallback();
+  return node;
+}
+
+function openViewer(node) {
+  $('viewer-body').replaceChildren(node);
+  $('viewer').showModal();
+  if (node.tagName === 'VIDEO') node.play().catch(() => {});
+}
+$('viewer').addEventListener('close', () => { const v = $('viewer-body').querySelector('video'); if (v) v.pause(); $('viewer-body').replaceChildren(); });
+$('viewer').addEventListener('click', (e) => { if (e.target === $('viewer')) $('viewer').close(); });
+
+// ---- sending ------------------------------------------------------------------------------------
+async function send(path, body) {
+  try {
+    const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const data = await response.json();
+    if (!response.ok) { problem(data.error ? `Not done: ${data.error}.` : 'Not done.'); return false; }
+    if (data.stamp) { state = data; render(); }
+    return true;
+  } catch {
+    problem('Not saved: the page lost its connection. Ask Claude Code to start it again.');
+    return false;
+  }
+}
+
+// ---- views --------------------------------------------------------------------------------------
+const P = () => state.progress;
+
+function drawBrief(root) {
+  const b = P().brief;
+  if (!b) return root.append(el('p', {class: 'empty'}, 'The brief appears here once Claude Code has read your request.'));
+  const refs = b.references?.length ? `${b.references.length} reel${b.references.length > 1 ? 's' : ''}, followed ${b.referenceMode === 'close' ? 'closely' : 'loosely'}` : 'None';
+  root.append(el('div', {class: 'brief'},
+    el('blockquote', {}, b.styleDescription || ''),
+    el('dl', {class: 'facts'},
+      el('dt', {}, 'Title'), el('dd', {}, b.title || 'Not set yet'),
+      el('dt', {}, 'Length'), el('dd', {}, b.targetSeconds ? `${b.targetSeconds} s` : 'Asked in the questions'),
+      el('dt', {}, 'References'), el('dd', {}, refs),
+      el('dt', {}, 'Footage'), el('dd', {}, b.footageDir))));
+}
+
+const meter = (value) => el('span', {class: 'meter', 'aria-label': `${Math.round(value * 5)} of 5`},
+  ...[0, 1, 2, 3, 4].map((n) => el('i', {class: n < Math.round(value * 5) ? 'on' : ''})));
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+function drawFootage(root) {
+  const items = P().assets;
+  if (!items.length) return root.append(el('p', {class: 'empty'}, 'Your clips and photos appear here once the footage is copied.'));
+  const videos = items.filter((a) => a.kind === 'video').length;
+  const described = items.filter((a) => a.segments.length).length;
+  const avoid = (P().brief?.avoid || []).join(' ');
+  root.append(el('p', {class: 'lead'},
+    `${videos} clip${videos === 1 ? '' : 's'} and ${items.length - videos} photo${items.length - videos === 1 ? '' : 's'}. `,
+    described === items.length ? 'Each one is described below; click a picture to play or open it.' : `${described} of ${items.length} described so far.`));
+  root.append(el('ul', {class: 'assets'}, ...items.map((a) => {
+    const big = () => closedFallback(a.kind === 'video'
+      ? el('video', {src: fileUrl(a.path), controls: true, playsinline: true, loop: true})
+      : el('img', {src: fileUrl(a.path), class: 'tall', alt: a.file}), thumbUrl(a.path), a.path);
+    const leftOut = avoid.includes(a.file);
+    return el('li', {class: `asset${leftOut ? ' left-out' : ''}`},
+      el('button', {class: 'frame', 'aria-label': `Open ${a.file}`, onclick: () => openViewer(big())},
+        el('img', {src: thumbUrl(a.path), alt: '', loading: 'lazy'}),
+        el('span', {class: 'kind'}, a.kind === 'video' ? 'Clip' : 'Photo'),
+        a.durationSeconds ? el('span', {class: 'len'}, `${a.durationSeconds.toFixed(1)} s`) : null),
+      el('p', {class: 'file'}, a.file),
+      leftOut ? el('p', {class: 'pending'}, 'Left out of this reel, as you asked') : null,
+      a.segments.length ? a.segments.map((s) => el('div', {class: 'seg'},
+        a.segments.length > 1 || a.kind === 'video' && s.end ? el('p', {class: 'meta'}, `${s.start.toFixed(1)} to ${s.end.toFixed(1)} s`) : null,
+        el('p', {class: 'what'}, cap(s.content)),
+        el('p', {class: 'meta'}, [cap(s.shotType), s.movement].filter(Boolean).join(', ')),
+        el('p', {class: 'meta'}, 'Opening strength', meter(s.hookScore ?? 0), '  Quality', meter(s.quality ?? 0)),
+        s.notes ? el('p', {class: 'note'}, s.notes) : null))
+        : el('p', {class: 'pending'}, 'Not described yet'),
+      a.sheet ? el('button', {class: 'sheet-link', onclick: () => openViewer(closedFallback(el('img', {src: fileUrl(a.sheet), class: 'wide', alt: `Frames from ${a.file}`}), null, a.sheet))}, 'See frames') : null);
+  })));
+  if (P().style) root.append(el('h3', {class: 'part'}, 'What I make of it'), md(P().style));
+}
+
+function drawShortlist(root) {
+  const p = P();
+  if (!p.shortlist) return root.append(el('p', {class: 'empty'}, 'Hook and song candidates appear here after the questions.'));
+  if (p.picks) {
+    const s = p.picks.song;
+    root.append(el('div', {class: 'callout'}, `You picked hook ${p.picks.hook}`,
+      s ? ` and ${s.title} by ${s.artist}, starting at ${s.startSeconds} s.` : ' and no song.'));
+  }
+  root.append(md(p.shortlist));
+}
+
+function drawPlan(root) {
+  const plan = P().plan;
+  if (!plan) return root.append(el('p', {class: 'empty'}, 'The plan appears here once the hook and song are picked.'));
+  root.append(el('div', {class: 'callout'}, `Version ${plan.version}, ${plan.shots.length} shots. `,
+    plan.approved ? 'You approved this plan.' : 'Not approved yet: say yes or ask for changes in Claude Code.'));
+  if (plan.markdown) root.append(md(plan.markdown));
+}
+
+function gauge(label, n, total) {
+  return el('div', {class: 'gauge'}, el('b', {}, total ? `${n} of ${total}` : `${n}`), el('span', {}, ` ${label}`),
+    total ? el('div', {class: 'bar'}, el('i', {style: `width:${Math.min(100, Math.round(100 * n / total))}%`})) : null);
+}
+
+function drawBuild(root) {
+  const b = P().build;
+  if (!b) return root.append(el('p', {class: 'empty'}, 'Build progress appears here once you approve the plan.'));
+  root.append(el('p', {class: 'lead'}, b.complete ? `Built in the Edits project ${b.projectName}.` : `Building in the Edits project ${b.projectName}.`),
+    el('div', {class: 'gauges'}, gauge('shots placed', b.shots.placed, b.shots.planned), gauge('graphics placed', b.graphics.placed, b.graphics.planned),
+      gauge(b.transitions === 1 ? 'transition' : 'transitions', b.transitions), el('div', {class: 'gauge'}, el('b', {}, b.music ? 'Song in' : 'No song yet'))));
+  if (b.deviations.length) root.append(el('h3', {class: 'part'}, 'Where the build differs from the plan'), el('ul', {class: 'plain-list'}, ...b.deviations.map((d) => el('li', {}, d))));
+}
+
+function drawChecks(root) {
+  const c = P().checks;
+  if (!c) return root.append(el('p', {class: 'empty'}, 'The checks on the exported reel appear here after the build.'));
+  const checks = c.checks || [];
+  const failed = checks.filter((x) => !x.pass).length;
+  root.append(el('p', {class: 'lead'}, failed ? `${failed} of ${checks.length} checks need a look.` : `All ${checks.length} checks passed.`),
+    el('ul', {class: 'checks'}, ...checks.map((x) => el('li', {},
+      el('span', {class: `verdict ${x.pass ? 'pass' : 'fail'}`}, x.pass ? 'Passed' : 'Look'),
+      el('span', {class: 'name'}, cap(x.name.replace(/-/g, ' '))),
+      el('span', {class: 'detail'}, x.detail)))));
+  if (c.notChecked?.length) root.append(el('h3', {class: 'part'}, 'Not checked'), el('p', {class: 'lead'}, 'I cannot hear audio or watch playback, so these are yours to judge:'),
+    el('ul', {class: 'plain-list'}, ...c.notChecked.map((n) => el('li', {}, n))));
+}
+
+let finale = null; // the finished reel, held in memory so it keeps playing after the server closes
+async function holdFinishedReel(path) {
+  if (finale?.path === path) return;
+  finale = {path, url: null, closed: false};
+  try {
+    const blob = await (await fetch(fileUrl(path))).blob();
+    finale.url = URL.createObjectURL(blob);
+  } catch { /* the page falls back to the address below */ }
+  try { await fetch('/api/bye', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}); } catch {}
+  finale.closed = true;
+  drawn.done = null;
+  render();
+}
+
+function drawDone(root) {
+  const path = P().export;
+  if (!path) return root.append(el('p', {class: 'empty'}, 'The finished reel appears here.'));
+  holdFinishedReel(path);
+  const name = path.split('/').pop();
+  const video = finale?.url ? el('video', {src: finale.url, controls: true, playsinline: true, loop: true}) : el('video', {controls: true, playsinline: true});
+  root.append(el('div', {class: 'finale'},
+    video,
+    el('div', {},
+      el('h2', {}, 'Thank you'),
+      el('p', {}, 'Your reel is exported. Watch it here, then finish it by hand in Edits: I cannot hear the song or watch it play, so the sound and the pace are yours to judge.'),
+      el('p', {class: 'path'}, path),
+      el('div', {class: 'actions'},
+        finale?.closed ? null : el('button', {onclick: () => send('/api/reveal', {})}, 'Show in Finder'),
+        finale?.url ? el('a', {class: 'quiet', href: finale.url, download: name}, 'Save a copy') : null),
+      el('p', {}, 'To change something, tell Claude Code:'),
+      el('pre', {}, `/vide runs/${state.runName} revise "what to change"`),
+      finale?.closed ? el('p', {class: 'closed'}, 'This page has stopped updating. A revision opens it again.') : el('p', {class: 'closed'}, 'Loading the reel…'))));
+}
+
+// Questions and gallery: unchanged behaviour from the questions-only page.
+const answer = (id, text) => send('/api/answer', {id, answer: text});
+const isRecommended = (q, option) => q.default === option.label || q.default.startsWith(option.label + ' ') || q.default.startsWith(option.label + ':');
+
+function control(q) {
+  const options = q.options || [];
+  const matched = options.find((o) => o.label === q.answer);
+  const ownText = q.answer && !matched && q.answeredBy === 'user' ? q.answer : '';
+  const field = options.length
+    ? el('input', {type: 'text', value: ownText, placeholder: 'Something else', 'aria-label': `Your own answer to: ${q.question}`})
+    : el('textarea', {placeholder: 'Type your answer', 'aria-label': q.question}, ownText);
+  const save = () => { if (field.value.trim()) answer(q.id, field.value); };
+  if (options.length) field.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+  field.addEventListener('change', save);
+  return el('div', {},
+    options.length ? el('ul', {class: 'options', role: 'radiogroup', 'aria-label': q.question},
+      ...options.map((o) => el('li', {}, el('button', {
+        class: 'option', role: 'radio', 'aria-checked': String(o.label === q.answer), onclick: () => answer(q.id, o.label === q.answer ? '' : o.label),
+      }, el('b', {}, o.label), isRecommended(q, o) ? el('span', {class: 'tag'}, 'Recommended') : null, el('span', {class: 'detail'}, o.detail))))) : null,
+    el('div', {class: 'own'}, field, el('button', {class: 'plain', onclick: save}, 'Save answer')),
+    !options.length || !options.some((o) => isRecommended(q, o))
+      ? el('p', {class: 'suggestion'}, 'My suggestion: ', el('button', {onclick: () => answer(q.id, q.default)}, q.default)) : null);
+}
+
+function questionBlock(q) {
+  const answered = q.answer != null;
+  return el('article', {class: 'question', id: `q-${q.id}`},
+    el('p', {class: `state ${answered ? 'done' : 'open'}`}, answered ? `${q.answeredBy === 'default' ? 'Using my suggestion' : 'Your answer'}: ${q.answer}` : 'Needs your answer'),
+    el('h2', {}, q.question),
+    el('p', {class: 'why'}, `Why I ask: ${q.basis}`),
+    control(q));
+}
+
+function drawQuestions(root) {
+  root.classList.toggle('sent-q', state.finished);
+  const asked = state.questions.filter((q) => q.asked);
+  const listed = state.questions.filter((q) => !q.asked);
+  if (!state.questions.length) return root.append(el('p', {class: 'empty'}, 'Questions appear here once the footage is described.'));
+  root.append(el('p', {class: 'lead'}, state.finished ? 'Sent to Claude Code. These are the answers the reel is built on.' : 'Each answer is saved as you give it. Pick an option, or type your own.'));
+  asked.forEach((q) => root.append(questionBlock(q)));
+  if (listed.length) {
+    const box = el('div', {class: 'defaults'},
+      el('h2', {}, 'Decisions I will take for you'),
+      el('p', {}, 'These are small, or the footage and references point one way. Open any you want to change.'));
+    listed.forEach((q) => {
+      const using = q.answer ?? q.default;
+      box.append(el('details', {open: openDefaults.has(q.id), ontoggle: (e) => { e.target.open ? openDefaults.add(q.id) : openDefaults.delete(q.id); }},
+        el('summary', {}, el('span', {class: 'q'}, q.question), el('span', {class: 'a'}, `${q.answeredBy === 'user' ? 'You chose' : 'Will use'}: ${using}`), el('span', {class: 'change'}, 'Change')),
+        questionBlock(q)));
+    });
+    root.append(box);
+  }
+}
+
+let galleryClips = null;
+function drawGallery(root) {
+  root.classList.toggle('sent-q', state.finished);
+  if (!state.gallery.length) return root.append(el('p', {class: 'empty'}, 'No previews have been made yet. Ask Claude Code to run ', el('code', {}, 'tools.gallery'), ', which renders a clip of every graphic.'));
+  const picked = new Set(state.picks.components);
+  const canPick = state.runName && state.questions.length && !state.finished;
+  const savePicks = (components, note) => send('/api/gallery', {components, note});
+  if (canPick) {
+    const note = el('textarea', {id: 'gallery-note', placeholder: 'For example: the board in white, or something new like a map of the route'}, state.picks.note);
+    note.addEventListener('change', () => savePicks(state.picks.components, note.value));
+    root.append(el('p', {class: 'lead'}, 'Every graphic that exists so far, playing over one of your shots. Mark the ones you want in this reel; anything not here can be built to order.'),
+      el('div', {class: 'note'}, el('label', {for: 'gallery-note'}, 'Anything to tell me about the graphics?'), note));
+  } else {
+    root.append(el('p', {class: 'lead'}, 'Every graphic that exists so far. Anything not here can be built to order.'));
+  }
+  galleryClips?.disconnect();
+  galleryClips = stillMotion ? null : new IntersectionObserver((entries) => entries.forEach((e) => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), {threshold: 0.4});
+  root.append(el('ul', {class: 'tiles'}, ...state.gallery.map((g) => {
+    const src = `/gallery/${g.clip}?${g.hash || ''}`;
+    const video = el('video', {src, poster: `/gallery/${g.poster}?${g.hash || ''}`, loop: true, playsinline: true, preload: 'metadata'});
+    video.muted = true;
+    galleryClips?.observe(video);
+    const isPicked = picked.has(g.component);
+    return el('li', {class: `tile${isPicked ? ' picked' : ''}`},
+      el('button', {class: 'screen', 'aria-label': `Play ${g.title} larger`, onclick: () => openViewer(Object.assign(el('video', {src, loop: true, playsinline: true, controls: true}), {muted: true}))}, video),
+      el('h3', {}, g.title),
+      el('p', {class: 'kind'}, g.kind === 'custom' ? 'Made for one reel' : 'Reusable'),
+      el('p', {class: 'use'}, g.use),
+      state.questions.length ? el('button', {class: 'pick', 'aria-pressed': String(isPicked), onclick: () => {
+        const now = new Set(state.picks.components);
+        now.has(g.component) ? now.delete(g.component) : now.add(g.component);
+        savePicks(state.gallery.map((x) => x.component).filter((c) => now.has(c)), $('gallery-note')?.value || '');
+      }}, isPicked ? 'In this reel' : 'Use in this reel') : null);
+  })));
+}
+
+const VIEWS = {
+  brief: {title: 'Your brief', draw: drawBrief, data: () => P().brief},
+  footage: {title: 'Footage', draw: drawFootage, data: () => [P().assets, P().style, P().brief?.avoid]},
+  questions: {title: 'Questions', draw: drawQuestions, data: () => [state.questions, state.finished]},
+  shortlist: {title: 'Hook and song', draw: drawShortlist, data: () => [P().shortlist, P().picks]},
+  plan: {title: 'Plan', draw: drawPlan, data: () => P().plan},
+  build: {title: 'Build', draw: drawBuild, data: () => P().build},
+  checks: {title: 'Checks', draw: drawChecks, data: () => P().checks},
+  done: {title: 'Your reel', draw: drawDone, data: () => [P().export, finale?.url, finale?.closed]},
+  gallery: {title: 'Graphics gallery', draw: drawGallery, data: () => [state.gallery, state.picks, state.finished, state.questions.length]},
+};
+
+// A stop can be opened once it has something to show.
+const hasContent = (key) => ({
+  brief: !!P().brief, footage: P().assets.length > 0, questions: state.questions.length > 0, shortlist: !!P().shortlist,
+  plan: !!P().plan, build: !!P().build, checks: !!P().checks, done: !!P().export,
+}[key]);
+
+function currentKey() { return P().steps.find((s) => s.status === 'current')?.key || 'done'; }
+
+function drawLine() {
+  const shown = showGallery ? null : (view || currentKey());
+  $('line').replaceChildren(...P().steps.map((s, n) => el('li', {class: `stop ${s.status}${s.key === shown ? ' viewing' : ''}`},
+    el('button', {disabled: !hasContent(s.key), 'aria-current': s.status === 'current' ? 'step' : false,
+      'aria-label': `${s.label}: ${s.status === 'done' ? 'done' : s.status === 'current' ? 'now' : 'not yet'}`,
+      onclick: () => { showGallery = false; view = s.key === currentKey() ? null : s.key; render(); scrollTo(0, 0); }},
+      el('span', {class: 'dot', 'aria-hidden': 'true'}, s.status === 'done' ? '✓' : String(n + 1)),
+      el('span', {class: 'name'}, s.label)))));
+}
+
+function render() {
+  const p = state.progress;
+  if (!p) { // gallery only, no run
+    $('run').textContent = 'Gallery';
+    $('now').replaceChildren(el('span', {}, 'The graphics available for your reels.'));
+    $('line-wrap').hidden = true; $('gallery-toggle').hidden = true;
+    return show('gallery');
+  }
+  $('run').textContent = p.brief?.title || state.runName.replace(/^\d+-/, '').replace(/-/g, ' ');
+  document.title = `${p.stage === 'done' ? 'Done' : NOW[p.stage][0]}: ${p.brief?.title || state.runName}`;
+  let [title, detail] = NOW[p.stage];
+  if (p.stage === 'questions' && state.finished) [title, detail] = ['Questions sent', 'Claude Code is carrying on.'];
+  if (p.version > 1 && p.stage !== 'done') detail += ` Version ${p.version}.`;
+  $('now').replaceChildren(el('b', {}, title), el('span', {}, detail));
+  document.body.classList.toggle('finished', p.stage === 'done');
+  drawLine();
+  $('live').hidden = !view || showGallery;
+  $('gallery-toggle').setAttribute('aria-pressed', String(showGallery));
+  show(showGallery ? 'gallery' : (view || currentKey()));
+  drawFooter();
+}
+
+function show(key) {
+  for (const name of Object.keys(VIEWS)) $(`view-${name}`).hidden = name !== key;
+  $('view-title').textContent = VIEWS[key].title;
+  const data = JSON.stringify(VIEWS[key].data());
+  if (drawn[key] === data) return;
+  const root = $(`view-${key}`);
+  const focused = root.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (focused && drawn[key] != null) return; // never redraw under someone typing
+  drawn[key] = data;
+  root.replaceChildren();
+  VIEWS[key].draw(root);
+}
+
+function drawFooter() {
+  const footer = $('footer');
+  const onQuestions = !showGallery && (view || currentKey()) === 'questions' || showGallery;
+  const open = state.questions.filter((q) => q.asked && q.answer == null);
+  footer.hidden = !(state.questions.length && !state.finished && onQuestions);
+  if (footer.hidden) return;
+  const total = state.questions.filter((q) => q.asked).length;
+  footer.replaceChildren(...[
+    el('p', {}, open.length ? `${total - open.length} of ${total} questions answered.` : 'Every question is answered.'),
+    open.length ? el('button', {class: 'rest', onclick: () => send('/api/defaults', {})}, `Take my suggestion for the ${open.length} left`) : null,
+    el('button', {class: 'send', disabled: open.length > 0, onclick: () => send('/api/finish', {useDefaults: false})}, 'Send to Claude Code'),
+  ].filter(Boolean));
+}
+
+$('live').addEventListener('click', () => { view = null; render(); scrollTo(0, 0); });
+$('gallery-toggle').addEventListener('click', () => { showGallery = !showGallery; render(); scrollTo(0, 0); });
+
+// ---- polling: the run folder is the source; redraw only what changed ------------------------------
+let failures = 0;
+async function poll() {
+  try {
+    const data = await (await fetch('/api/state')).json();
+    failures = 0;
+    if (!state || data.stamp !== state.stamp) {
+      const before = state?.progress?.stage;
+      state = data;
+      if (before && before !== data.progress?.stage) view = null; // a new stage: follow it
+      render();
+    }
+  } catch {
+    if (state?.progress?.stage === 'done') return; // closed after the finish, as planned
+    if (++failures === 3) problem('The page lost its connection to Claude Code. It reconnects when the run carries on.');
+  }
+  if (state?.progress?.stage !== 'done') setTimeout(poll, 2000);
+}
+poll();
+</script>
+</body>
+</html>

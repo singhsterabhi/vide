@@ -1,0 +1,61 @@
+#!/bin/bash
+# Check GitHub for a newer vide and download it.
+#   vide-update          check now and say what happened
+#   vide-update --auto   the start-up check: quiet, at most once an hour, never fails
+set -uo pipefail
+
+ID="vide@vide"
+MARKETPLACE="vide"
+AUTO=0; [ "${1:-}" = --auto ] && AUTO=1
+DATA="${CLAUDE_PLUGIN_DATA:-$HOME/.claude/plugins/data/vide}"
+LOG="$DATA/update.log"
+STAMP="$DATA/last-update-check"
+mkdir -p "$DATA" 2>/dev/null || true
+
+say() { [ $AUTO = 1 ] || echo "$@"; }
+finish() { [ $AUTO = 1 ] && exit 0; exit "$1"; }
+
+if [ $AUTO = 1 ]; then
+  [ -n "${VIDE_NO_AUTO_UPDATE:-}${DISABLE_UPDATES:-}${DISABLE_AUTOUPDATER:-}${CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:-}" ] && exit 0
+  # Skip when the last check was under an hour ago.
+  [ -n "$(find "$STAMP" -mmin -60 2>/dev/null)" ] && exit 0
+fi
+command -v claude >/dev/null || { say "vide-update: the claude command is not on PATH"; finish 2; }
+command -v python3 >/dev/null || { say "vide-update: python3 is missing (install the Xcode command line tools)"; finish 2; }
+
+# Where the installed copy lives; the folder name changes with every update.
+installed() {
+  claude plugin list --json 2>/dev/null | python3 -c '
+import json, sys
+try: plugins = json.load(sys.stdin)
+except Exception: plugins = []
+for p in plugins:
+    if p.get("id") == sys.argv[1]:
+        print(p.get("installPath") or p.get("version") or "installed"); break
+' "$ID"
+}
+
+before="$(installed)"
+if [ -z "$before" ]; then
+  say "vide-update: vide is not installed from its marketplace here (loaded from a folder?), so there is nothing to update."
+  finish 1
+fi
+touch "$STAMP" 2>/dev/null || true
+{
+  echo "--- $(date '+%Y-%m-%d %H:%M:%S') check"
+  claude plugin marketplace update "$MARKETPLACE" 2>&1
+  claude plugin update "$ID" 2>&1
+} >> "$LOG" 2>&1
+status=$?
+after="$(installed)"
+
+if [ -n "$after" ] && [ "$after" != "$before" ]; then
+  echo "vide was updated. The new version loads the next time Claude Code starts, or now with /reload-plugins. The workspace tools refresh on the next /vide:vide."
+  finish 0
+fi
+if [ $status -ne 0 ]; then
+  say "vide-update: the check failed (no network, or no access to the repository?). Details: $LOG"
+  finish 2
+fi
+say "vide is up to date."
+finish 0

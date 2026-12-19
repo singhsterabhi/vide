@@ -1,0 +1,16 @@
+{
+  "name": "vide",
+  "description": "Build an Instagram reel rough cut from footage, a style description and optional reference reels: analysis, a timed plan for review, then a build in Instagram Edits with Remotion motion graphics. Apple Silicon Macs only.",
+  "keywords": [
+    "video",
+    "reels",
+    "instagram",
+    "remotion",
+    "editing"
+  ],
+  "author": {
+    "name": "singhsterabhi"
+  },
+  "homepage": "https://github.com/singhsterabhi/vide",
+  "repository": "https://github.com/singhsterabhi/vide"
+}
